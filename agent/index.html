@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3ec">
+  <meta name="description" content="A quiet, private journal for reflection alongside your Reiki practice.">
+  <meta name="robots" content="noindex">
+  <title>Stillpoint — Your Reiki journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:wght@500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "DM Sans", sans-serif;
+      color: #293b34;
+      background: #f6f3ec;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --ink: #293b34;
+      --muted: #79847b;
+      --green: #476959;
+      --green-dark: #345441;
+      --sage: #e5ebe2;
+      --paper: #fffefa;
+      --line: #e5e5db;
+      --clay: #bc7358;
+      --error: #a34036;
+    }
+
+    * { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid #bc735880;
+      outline-offset: 2px;
+    }
+    [hidden] { display: none !important; }
+
+    .page-shell {
+      width: min(100% - 40px, 1020px);
+      margin: 0 auto;
+      padding: 28px 0 50px;
+    }
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 23px;
+      text-decoration: none;
+    }
+    .mark {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border: 1px solid #b9c8b7;
+      border-radius: 50%;
+      color: var(--green);
+      font-family: Georgia, serif;
+      font-size: 19px;
+    }
+    .header-note {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .04em;
+    }
+    main { min-height: calc(100vh - 150px); }
+    .intro {
+      max-width: 610px;
+      margin: 55px auto 30px;
+      text-align: center;
+    }
+    .eyebrow {
+      margin: 0 0 13px;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, p { overflow-wrap: anywhere; }
+    h1, h2, h3 { font-family: "Playfair Display", Georgia, serif; font-weight: 500; }
+    .intro h1 { margin: 0; font-size: clamp(34px, 5vw, 49px); letter-spacing: -.035em; }
+    .intro-copy {
+      max-width: 500px;
+      margin: 15px auto 0;
+      color: #68766d;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .auth-card, .journal-card, .setup-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--paper);
+      box-shadow: 0 12px 35px #283b3410;
+    }
+    .auth-card { width: min(100%, 420px); margin: 0 auto; padding: 30px; }
+    .auth-card h2 { margin: 0; font-size: 25px; }
+    .auth-card .form-intro { margin: 7px 0 22px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .field { display: grid; gap: 7px; margin-bottom: 16px; }
+    .field label { color: #4c5a51; font-size: 12px; font-weight: 700; }
+    .field input, .journal-input {
+      width: 100%;
+      border: 1px solid #d9ded5;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .field input { min-height: 44px; padding: 0 12px; }
+    .field input::placeholder, .journal-input::placeholder { color: #a5ada4; }
+    .primary-button, .quiet-button {
+      min-height: 43px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .primary-button {
+      padding: 0 18px;
+      border: 0;
+      background: var(--green);
+      color: white;
+    }
+    .primary-button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .primary-button:disabled { cursor: wait; opacity: .65; transform: none; }
+    .auth-submit { width: 100%; margin-top: 3px; }
+    .quiet-button { padding: 0 12px; border: 1px solid var(--line); background: transparent; color: var(--green-dark); }
+    .quiet-button:hover { background: #f2f5ef; }
+    .text-button {
+      padding: 5px 0;
+      border: 0;
+      background: transparent;
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .auth-links { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 15px; }
+    .auth-links .text-button { color: #68766d; font-weight: 500; }
+    .form-message { min-height: 20px; margin: 12px 0 0; color: var(--error); font-size: 12px; line-height: 1.5; }
+    .form-message.success { color: var(--green-dark); }
+
+    .setup-card { width: min(100%, 620px); margin: 0 auto; padding: 26px; }
+    .setup-card h2 { margin: 0 0 10px; font-size: 24px; }
+    .setup-card p { margin: 8px 0; color: #68766d; font-size: 13px; line-height: 1.7; }
+    .setup-card code { padding: 2px 5px; border-radius: 4px; background: var(--sage); color: var(--green-dark); }
+
+    .dashboard { padding-top: 36px; }
+    .welcome-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+    .welcome-row h1 { margin: 0; font-size: clamp(29px, 4vw, 38px); }
+    .welcome-row p:not(.eyebrow) { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+    .welcome-row .eyebrow { margin-bottom: 8px; }
+    .journey-card {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 170px;
+      gap: 24px;
+      align-items: center;
+      padding: 27px 30px;
+      border: 1px solid #dce5d9;
+      border-radius: 18px;
+      background: linear-gradient(118deg, #edf2e9, #f3f2e9);
+    }
+    .journey-card::after {
+      position: absolute;
+      right: 100px;
+      bottom: -106px;
+      width: 230px;
+      height: 230px;
+      border: 1px solid #cdd9cc70;
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+    .prompt-label { margin: 0 0 9px; color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+    .journey-card h2 { max-width: 640px; margin: 0; font-size: clamp(21px, 3vw, 28px); line-height: 1.45; }
+    .journey-footnote { margin: 12px 0 0; color: #748078; font-size: 11px; }
+    .progress-box { position: relative; z-index: 1; justify-self: end; width: 145px; }
+    .progress-copy { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+    .progress-copy strong { color: var(--green-dark); font-size: 12px; }
+    .progress-copy span { color: var(--muted); font-size: 10px; }
+    .progress-track { overflow: hidden; height: 6px; border-radius: 99px; background: #d7e0d4; }
+    .progress-fill { height: 100%; border-radius: inherit; background: var(--green); transition: width .25s ease; }
+
+    .journal-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(290px, .95fr); gap: 20px; align-items: start; margin-top: 20px; }
+    .journal-card { padding: 23px; }
+    .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+    .section-heading h2 { margin: 0; font-size: 22px; }
+    .section-heading span { color: var(--muted); font-size: 11px; }
+    .editor-label { display: block; margin: 0 0 8px; color: #566359; font-size: 11px; font-weight: 700; }
+    .journal-input { min-height: 175px; padding: 13px 14px; resize: vertical; font-size: 13px; line-height: 1.7; }
+    .editor-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+    .editor-actions small { color: var(--muted); font-size: 10px; }
+    .editor-buttons { display: flex; gap: 8px; }
+    .history-list { display: grid; gap: 12px; }
+    .history-empty { margin: 5px 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .entry-card { padding: 14px; border: 1px solid #e9e9e1; border-radius: 11px; background: #fff; }
+    .entry-top { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 10px; }
+    .entry-day { color: var(--green); font-weight: 700; }
+    .entry-prompt { margin: 10px 0 6px; color: #657269; font-family: "Playfair Display", Georgia, serif; font-size: 14px; line-height: 1.5; }
+    .entry-body { margin: 0; color: #394940; font-size: 12px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .entry-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 10px; }
+    .entry-actions .text-button { padding: 2px 0; font-size: 10px; }
+    .entry-actions .delete-button { color: #9d5a4b; }
+    .dashboard-message { min-height: 20px; margin: 12px 2px 0; color: var(--green-dark); font-size: 12px; }
+    .dashboard-message.error { color: var(--error); }
+    .site-footer { margin-top: 32px; color: #899188; font-size: 10px; line-height: 1.6; text-align: center; }
+
+    @media (max-width: 700px) {
+      .page-shell { width: min(100% - 28px, 560px); padding-top: 17px; }
+      .header-note { font-size: 10px; text-align: right; }
+      .intro { margin-top: 40px; }
+      .journal-layout { grid-template-columns: 1fr; }
+      .journey-card { grid-template-columns: 1fr; gap: 19px; padding: 22px; }
+      .progress-box { justify-self: stretch; width: auto; }
+      .journey-card::after { right: -90px; }
+      .welcome-row { align-items: flex-start; }
+    }
+    @media (max-width: 430px) {
+      .auth-card, .journal-card { padding: 20px; }
+      .welcome-row { flex-direction: column; }
+      .welcome-row .quiet-button { align-self: flex-end; }
+      .editor-actions { align-items: flex-start; flex-direction: column; }
+      .editor-buttons { align-self: flex-end; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="wordmark" href="./" aria-label="Stillpoint home"><span class="mark" aria-hidden="true">✳</span> Stillpoint</a>
+      <span class="header-note">A little space to come back to yourself</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Your practice, in your own words</p>
+        <h1 id="page-title">Make room for reflection.</h1>
+        <p class="intro-copy">A private journal to accompany your Reiki practice, one thoughtful prompt at a time. Pause, notice what’s here, and write only what feels right.</p>
+      </section>
+
+      <section class="setup-card" id="setup-view" hidden aria-labelledby="setup-title">
+        <h2 id="setup-title">One small setup step</h2>
+        <p>Connect this journal to your Firebase project to enable private sign-in and cloud-synced entries. Add your Firebase web app settings to <code>firebase-config.js</code>, enable Email/Password sign-in, then publish the rules in <code>firestore.rules</code>.</p>
+        <p>See <code>README.md</code> for the setup steps. Firebase web config is public; never put a service-account key here.</p>
+      </section>
+
+      <section class="auth-card" id="auth-view" hidden aria-labelledby="auth-title">
+        <h2 id="auth-title">Welcome back</h2>
+        <p class="form-intro" id="auth-description">Sign in to return to your journal. Your entries follow you across devices.</p>
+        <form id="auth-form">
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters">
+          </div>
+          <button class="primary-button auth-submit" id="auth-submit" type="submit">Sign in</button>
+        </form>
+        <p class="form-message" id="auth-message" role="alert" aria-live="polite"></p>
+        <div class="auth-links">
+          <button class="text-button" id="mode-toggle" type="button">Create an account</button>
+          <button class="text-button" id="reset-password" type="button">Forgot password?</button>
+        </div>
+      </section>
+
+      <section class="dashboard" id="journal-view" hidden aria-labelledby="welcome-title">
+        <div class="welcome-row">
+          <div>
+            <p class="eyebrow">Your quiet practice</p>
+            <h1 id="welcome-title">Welcome to your journal.</h1>
+            <p id="welcome-copy">A gentle moment for whatever is present.</p>
+          </div>
+          <button class="quiet-button" id="sign-out" type="button">Sign out</button>
+        </div>
+
+        <section class="journey-card" aria-labelledby="prompt-title">
+          <div>
+            <p class="prompt-label" id="prompt-label">Today’s reflection</p>
+            <h2 id="prompt-title">Finding your daily prompt…</h2>
+            <p class="journey-footnote" id="journey-footnote">Take a breath. There’s no right way to answer.</p>
+          </div>
+          <div class="progress-box">
+            <div class="progress-copy"><strong id="day-count">Day 1</strong><span>of 21</span></div>
+            <div class="progress-track" id="progress-track" role="progressbar" aria-label="21-day reflection journey" aria-valuemin="0" aria-valuemax="21" aria-valuenow="1">
+              <div class="progress-fill" id="progress-fill" style="width: 4.76%"></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="journal-layout">
+          <section class="journal-card" aria-labelledby="write-title">
+            <div class="section-heading">
+              <h2 id="write-title">Your reflection</h2>
+              <span id="editor-date"></span>
+            </div>
+            <p class="editor-label" id="editor-context">Write as much or as little as you like.</p>
+            <form id="entry-form">
+              <label class="editor-label" for="entry-body">Your journal entry</label>
+              <textarea class="journal-input" id="entry-body" name="body" maxlength="10000" required placeholder="Begin wherever you are…"></textarea>
+              <div class="editor-actions">
+                <small>Your words are saved to your private account.</small>
+                <div class="editor-buttons">
+                  <button class="quiet-button" id="cancel-edit" type="button" hidden>Cancel</button>
+                  <button class="primary-button" id="save-entry" type="submit">Save reflection</button>
+                </div>
+              </div>
+            </form>
+            <p class="dashboard-message" id="dashboard-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="journal-card" aria-labelledby="history-title">
+            <div class="section-heading">
+              <h2 id="history-title">Your journal</h2>
+              <span id="entry-count">0 entries</span>
+            </div>
+            <div class="history-list" id="history-list" aria-live="polite">
+              <p class="history-empty">Your reflections will find a home here.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">A private companion for your Reiki practice. Take what resonates; leave the rest.<br>Sign in on another device to continue where you left off.</footer>
+  </div>
+
+  <script src="./firebase-config.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import {
+      createUserWithEmailAndPassword,
+      getAuth,
+      onAuthStateChanged,
+      sendPasswordResetEmail,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import {
+      addDoc,
+      collection,
+      deleteDoc,
+      doc,
+      getDoc,
+      getDocs,
+      getFirestore,
+      orderBy,
+      query,
+      runTransaction,
+      serverTimestamp,
+      updateDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const config = window.FIREBASE_CONFIG;
+    const setupView = document.querySelector("#setup-view");
+    const authView = document.querySelector("#auth-view");
+    const journalView = document.querySelector("#journal-view");
+    const authForm = document.querySelector("#auth-form");
+    const authTitle = document.querySelector("#auth-title");
+    const authDescription = document.querySelector("#auth-description");
+    const authSubmit = document.querySelector("#auth-submit");
+    const authMessage = document.querySelector("#auth-message");
+    const modeToggle = document.querySelector("#mode-toggle");
+    const resetPasswordButton = document.querySelector("#reset-password");
+    const emailInput = document.querySelector("#email");
+    const passwordInput = document.querySelector("#password");
+    const promptTitle = document.querySelector("#prompt-title");
+    const promptLabel = document.querySelector("#prompt-label");
+    const journeyFootnote = document.querySelector("#journey-footnote");
+    const dayCount = document.querySelector("#day-count");
+    const progressTrack = document.querySelector("#progress-track");
+    const progressFill = document.querySelector("#progress-fill");
+    const editorDate = document.querySelector("#editor-date");
+    const editorContext = document.querySelector("#editor-context");
+    const entryForm = document.querySelector("#entry-form");
+    const entryBody = document.querySelector("#entry-body");
+    const saveEntryButton = document.querySelector("#save-entry");
+    const cancelEditButton = document.querySelector("#cancel-edit");
+    const historyList = document.querySelector("#history-list");
+    const entryCount = document.querySelector("#entry-count");
+    const dashboardMessage = document.querySelector("#dashboard-message");
+
+    const prompts = [
+      "Before your session, what would you like to make a little more space for?",
+      "What helps you feel grounded and present in your body?",
+      "What did you notice during your practice without needing to explain it?",
+      "Was there a moment of ease today? What was happening around it?",
+      "What are you ready to set down, even just for this moment?",
+      "What does taking gentle care of yourself look like today?",
+      "Which part of your practice felt most meaningful to you, and why?",
+      "What did you notice when you gave yourself permission to slow down?",
+      "If your body could ask for one kind thing today, what might it be?",
+      "What feeling has been asking for your attention lately?",
+      "Where in your life could you offer yourself more patience?",
+      "What boundary helps you feel safe, steady, and like yourself?",
+      "What small thing brought you comfort or warmth today?",
+      "What would it mean to meet yourself exactly where you are?",
+      "What are you learning about rest, receiving, or allowing?",
+      "Which quality would you like to carry with you after your session?",
+      "What felt different when you approached yourself with curiosity?",
+      "Is there something you can forgive yourself for not having figured out yet?",
+      "What support do you already have that you could let yourself receive?",
+      "What would a compassionate next step look like—not a perfect one?",
+      "As you complete these 21 days, what do you want to remember about your practice?"
+    ];
+    const afterJourneyPrompt = "What would you like to carry forward from your practice today?";
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    let auth;
+    let db;
+    let currentUser = null;
+    let journeyDay = null;
+    let journeyStartedAt = null;
+    let dayCheckInterval = null;
+    let activePrompt = "";
+    let editingEntry = null;
+    let creatingAccount = false;
+    let entryItems = [];
+
+    function configIsReady(value) {
+      return value &&
+        typeof value.apiKey === "string" && value.apiKey.length > 0 && !value.apiKey.startsWith("YOUR_") &&
+        typeof value.authDomain === "string" && !value.authDomain.startsWith("YOUR_") &&
+        typeof value.projectId === "string" && !value.projectId.startsWith("YOUR_") &&
+        typeof value.appId === "string" && !value.appId.startsWith("YOUR_");
+    }
+
+    function showMessage(element, message, isError = false) {
+      element.textContent = message;
+      element.classList.toggle("error", isError);
+      element.classList.toggle("success", !isError && element === authMessage && message.length > 0);
+    }
+
+    function authErrorMessage(error) {
+      const messages = {
+        "auth/email-already-in-use": "There’s already an account with this email. Try signing in instead.",
+        "auth/invalid-credential": "That email and password combination wasn’t recognized.",
+        "auth/invalid-email": "Enter a valid email address.",
+        "auth/network-request-failed": "Couldn’t connect. Check your internet connection and try again.",
+        "auth/weak-password": "Choose a password with at least 6 characters.",
+        "auth/too-many-requests": "Too many attempts. Please wait a little while and try again.",
+        "auth/user-disabled": "This account is disabled. Contact the site administrator.",
+        "auth/user-not-found": "No account was found for that email. You can create one below.",
+        "auth/wrong-password": "That email and password combination wasn’t recognized."
+      };
+      return messages[error?.code] || error?.message || "Something went wrong. Please try again.";
+    }
+
+    function hashString(value) {
+      let hash = 2166136261;
+      for (let index = 0; index < value.length; index += 1) {
+        hash ^= value.charCodeAt(index);
+        hash = Math.imul(hash, 16777619);
+      }
+      return hash >>> 0;
+    }
+
+    function promptForDay(uid, day) {
+      let seed = hashString(uid);
+      const random = () => {
+        seed += 0x6D2B79F5;
+        let value = seed;
+        value = Math.imul(value ^ (value >>> 15), value | 1);
+        value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+        return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+      };
+      const order = prompts.map((_, index) => index);
+      for (let index = order.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(random() * (index + 1));
+        [order[index], order[swapIndex]] = [order[swapIndex], order[index]];
+      }
+      return prompts[order[day - 1]];
+    }
+
+    function updatePrompt(uid) {
+      if (journeyDay === null) {
+        activePrompt = afterJourneyPrompt;
+        promptLabel.textContent = "A reflection for today";
+        promptTitle.textContent = afterJourneyPrompt;
+        dayCount.textContent = "Complete";
+        progressTrack.setAttribute("aria-valuenow", "21");
+        progressFill.style.width = "100%";
+        journeyFootnote.textContent = "Your 21-day series is complete. Keep reflecting at your own pace.";
+        return;
+      }
+
+      activePrompt = promptForDay(uid, journeyDay);
+      promptLabel.textContent = "Today’s reflection";
+      promptTitle.textContent = activePrompt;
+      dayCount.textContent = `Day ${journeyDay}`;
+      progressTrack.setAttribute("aria-valuenow", String(journeyDay));
+      progressFill.style.width = `${(journeyDay / prompts.length) * 100}%`;
+      journeyFootnote.textContent = "Take a breath. There’s no right way to answer.";
+    }
+
+    async function ensureJourneyStart(uid) {
+      const profileRef = doc(db, "users", uid);
+      await runTransaction(db, async (transaction) => {
+        const profile = await transaction.get(profileRef);
+        if (!profile.exists()) {
+          transaction.set(profileRef, { journeyStartedAt: serverTimestamp() });
+        }
+      });
+
+      const profile = await getDoc(profileRef);
+      const startedAt = profile.data()?.journeyStartedAt?.toDate?.();
+      if (!(startedAt instanceof Date) || Number.isNaN(startedAt.getTime())) {
+        throw new Error("Your journal start date could not be loaded. Check your Firestore security rules and try again.");
+      }
+      journeyStartedAt = startedAt;
+      refreshJourneyDay();
+    }
+
+    function refreshJourneyDay() {
+      if (!journeyStartedAt || !currentUser) return;
+      const elapsedDays = Math.floor((Date.now() - journeyStartedAt.getTime()) / DAY_MS);
+      const nextDay = elapsedDays >= prompts.length ? null : Math.max(1, elapsedDays + 1);
+      if (nextDay !== journeyDay) {
+        journeyDay = nextDay;
+        updatePrompt(currentUser.uid);
+      }
+    }
+
+    function formatDate(timestamp) {
+      if (!timestamp || typeof timestamp.toDate !== "function") return "Just now";
+      return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(timestamp.toDate());
+    }
+
+    function renderEntries() {
+      historyList.replaceChildren();
+      entryCount.textContent = `${entryItems.length} ${entryItems.length === 1 ? "entry" : "entries"}`;
+      if (entryItems.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "history-empty";
+        empty.textContent = "Your reflections will find a home here.";
+        historyList.append(empty);
+        return;
+      }
+
+      for (const item of entryItems) {
+        const card = document.createElement("article");
+        card.className = "entry-card";
+
+        const top = document.createElement("div");
+        top.className = "entry-top";
+        const day = document.createElement("span");
+        day.className = "entry-day";
+        day.textContent = item.day ? `Day ${item.day}` : "Beyond the 21 days";
+        const date = document.createElement("time");
+        date.dateTime = item.createdAt?.toDate?.().toISOString() || "";
+        date.textContent = formatDate(item.createdAt);
+        top.append(day, date);
+
+        const savedPrompt = document.createElement("p");
+        savedPrompt.className = "entry-prompt";
+        savedPrompt.textContent = item.prompt;
+        const body = document.createElement("p");
+        body.className = "entry-body";
+        body.textContent = item.body;
+
+        const actions = document.createElement("div");
+        actions.className = "entry-actions";
+        const edit = document.createElement("button");
+        edit.className = "text-button";
+        edit.type = "button";
+        edit.textContent = "Edit";
+        edit.addEventListener("click", () => beginEdit(item));
+        const remove = document.createElement("button");
+        remove.className = "text-button delete-button";
+        remove.type = "button";
+        remove.textContent = "Delete";
+        remove.addEventListener("click", () => removeEntry(item));
+        actions.append(edit, remove);
+        card.append(top, savedPrompt, body, actions);
+        historyList.append(card);
+      }
+    }
+
+    async function loadEntries() {
+      const entriesRef = collection(db, "users", currentUser.uid, "entries");
+      const entriesQuery = query(entriesRef, orderBy("updatedAt", "desc"));
+      const snapshot = await getDocs(entriesQuery);
+      entryItems = snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
+      renderEntries();
+    }
+
+    function resetEditor() {
+      editingEntry = null;
+      entryForm.reset();
+      saveEntryButton.textContent = "Save reflection";
+      cancelEditButton.hidden = true;
+      editorContext.textContent = "Write as much or as little as you like.";
+    }
+
+    function beginEdit(item) {
+      editingEntry = item;
+      entryBody.value = item.body;
+      saveEntryButton.textContent = "Update reflection";
+      cancelEditButton.hidden = false;
+      editorContext.textContent = `Editing your ${item.day ? `Day ${item.day}` : "past"} reflection.`;
+      document.querySelector("#write-title").scrollIntoView({ behavior: "smooth", block: "start" });
+      entryBody.focus();
+    }
+
+    async function removeEntry(item) {
+      if (!window.confirm("Delete this reflection? This cannot be undone.")) return;
+      showMessage(dashboardMessage, "");
+      try {
+        await deleteDoc(doc(db, "users", currentUser.uid, "entries", item.id));
+        await loadEntries();
+        if (editingEntry?.id === item.id) resetEditor();
+        showMessage(dashboardMessage, "Reflection deleted.");
+      } catch (error) {
+        showMessage(dashboardMessage, error?.message || "Could not delete this entry.", true);
+      }
+    }
+
+    function setAuthMode(isCreating) {
+      creatingAccount = isCreating;
+      authTitle.textContent = isCreating ? "Begin your journal" : "Welcome back";
+      authDescription.textContent = isCreating
+        ? "Create an account to begin your 21 days of reflection."
+        : "Sign in to return to your journal. Your entries follow you across devices.";
+      authSubmit.textContent = isCreating ? "Create account" : "Sign in";
+      passwordInput.autocomplete = isCreating ? "new-password" : "current-password";
+      modeToggle.textContent = isCreating ? "Already have an account? Sign in" : "Create an account";
+      resetPasswordButton.hidden = isCreating;
+      showMessage(authMessage, "");
+    }
+
+    function setBusy(button, busy, label) {
+      button.disabled = busy;
+      if (busy) button.textContent = label;
+    }
+
+    if (!configIsReady(config)) {
+      setupView.hidden = false;
+    } else {
+      const app = initializeApp(config);
+      auth = getAuth(app);
+      db = getFirestore(app);
+
+      onAuthStateChanged(auth, async (user) => {
+        currentUser = user;
+        showMessage(dashboardMessage, "");
+        if (!user) {
+          window.clearInterval(dayCheckInterval);
+          dayCheckInterval = null;
+          journeyStartedAt = null;
+          journeyDay = null;
+          journalView.hidden = true;
+          authView.hidden = false;
+          return;
+        }
+
+        authView.hidden = true;
+        journalView.hidden = false;
+        document.querySelector("#welcome-title").textContent = `Welcome, ${user.email?.split("@")[0] || "friend"}.`;
+        editorDate.textContent = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date());
+        try {
+          await ensureJourneyStart(user.uid);
+          await loadEntries();
+          window.clearInterval(dayCheckInterval);
+          dayCheckInterval = window.setInterval(refreshJourneyDay, 60_000);
+        } catch (error) {
+          showMessage(dashboardMessage, error?.message || "Could not load your journal. Please try again.", true);
+        }
+      });
+
+      authForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        showMessage(authMessage, "");
+        setBusy(authSubmit, true, creatingAccount ? "Creating account…" : "Signing in…");
+        try {
+          if (creatingAccount) {
+            await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+          } else {
+            await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+          }
+        } catch (error) {
+          showMessage(authMessage, authErrorMessage(error), true);
+        } finally {
+          authSubmit.disabled = false;
+          authSubmit.textContent = creatingAccount ? "Create account" : "Sign in";
+        }
+      });
+
+      modeToggle.addEventListener("click", () => setAuthMode(!creatingAccount));
+      resetPasswordButton.addEventListener("click", async () => {
+        const email = emailInput.value.trim();
+        if (!email) {
+          showMessage(authMessage, "Enter your email address first, then choose “Forgot password?”.", true);
+          emailInput.focus();
+          return;
+        }
+        try {
+          await sendPasswordResetEmail(auth, email);
+          showMessage(authMessage, "If an account exists for that email, a password reset link is on its way.");
+        } catch (error) {
+          showMessage(authMessage, authErrorMessage(error), true);
+        }
+      });
+      document.querySelector("#sign-out").addEventListener("click", async () => {
+        try {
+          await signOut(auth);
+        } catch (error) {
+          showMessage(dashboardMessage, authErrorMessage(error), true);
+        }
+      });
+
+      entryForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        refreshJourneyDay();
+        const body = entryBody.value.trim();
+        if (!body) {
+          showMessage(dashboardMessage, "Write a few words before saving your reflection.", true);
+          entryBody.focus();
+          return;
+        }
+        saveEntryButton.disabled = true;
+        showMessage(dashboardMessage, "");
+        try {
+          if (editingEntry) {
+            await updateDoc(doc(db, "users", currentUser.uid, "entries", editingEntry.id), {
+              body,
+              updatedAt: serverTimestamp()
+            });
+          } else {
+            await addDoc(collection(db, "users", currentUser.uid, "entries"), {
+              body,
+              prompt: activePrompt,
+              day: journeyDay,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
+            });
+          }
+          resetEditor();
+          await loadEntries();
+          showMessage(dashboardMessage, "Your reflection is saved.");
+        } catch (error) {
+          showMessage(dashboardMessage, error?.message || "Could not save your reflection. Please try again.", true);
+        } finally {
+          saveEntryButton.disabled = false;
+        }
+      });
+      cancelEditButton.addEventListener("click", resetEditor);
+    }
+  </script>
+</body>
+</html>
