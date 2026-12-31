@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>RALLY — Pong vs AI</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #090d18;
+      color: #f4f6ff;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --muted: #7f89a5;
+      --lime: #c7f36b;
+      --coral: #ff786f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 32px 20px;
+      background:
+        radial-gradient(ellipse at 50% 0%, #18213a 0%, transparent 48%),
+        #090d18;
+    }
+
+    main { width: min(100%, 960px); }
+
+    .topline, .game-heading, .game-footer, .controls, .scoreboard {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topline {
+      margin-bottom: 34px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+
+    .brand { color: var(--lime); }
+    .live-label { display: flex; align-items: center; gap: 9px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 12px #c7f36b99; }
+
+    .game-heading { margin-bottom: 20px; }
+    h1 { margin: 0; font-size: clamp(25px, 5vw, 39px); letter-spacing: -.055em; line-height: 1; }
+    .subtitle { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+
+    .scoreboard { gap: 12px; }
+    .score-card {
+      min-width: 64px;
+      padding: 10px 14px;
+      border: 1px solid #293149;
+      border-radius: 12px;
+      background: #111726;
+      text-align: center;
+    }
+    .score-card span { display: block; color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    .score-card strong { display: block; margin-top: 2px; font-size: 22px; line-height: 1; }
+    #player-score { color: var(--lime); }
+    #ai-score { color: var(--coral); }
+    .score-divider { color: #4f5973; font-size: 13px; }
+
+    .court {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #293149;
+      border-radius: 18px;
+      background: #0e1422;
+      box-shadow: 0 22px 70px #0005, 0 0 0 6px #ffffff03;
+    }
+
+    canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; touch-action: none; }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #090d188c;
+      text-align: center;
+      backdrop-filter: blur(4px);
+    }
+    .overlay[hidden] { display: none; }
+    .overlay-content { max-width: 330px; }
+    .overlay-kicker { margin: 0 0 10px; color: var(--lime); font-size: 10px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+    .overlay h2 { margin: 0; font-size: clamp(25px, 5vw, 36px); letter-spacing: -.045em; }
+    .overlay p:not(.overlay-kicker) { margin: 10px 0 20px; color: #a0aac2; font-size: 13px; line-height: 1.6; }
+
+    button {
+      min-height: 42px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--lime);
+      color: #151b0b;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    button.secondary { border: 1px solid #303a52; background: #151c2c; color: #e5e9f4; }
+
+    .game-footer { gap: 16px; margin-top: 16px; color: var(--muted); font-size: 11px; }
+    .controls { justify-content: flex-start; gap: 8px; }
+    .key {
+      display: inline-grid;
+      min-width: 24px;
+      height: 24px;
+      place-items: center;
+      padding: 0 6px;
+      border: 1px solid #303a52;
+      border-radius: 6px;
+      background: #121827;
+      color: #d8deed;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .control-copy { margin-left: 4px; }
+    .actions { display: flex; gap: 8px; }
+    .actions button { min-height: 34px; padding: 0 12px; font-size: 11px; }
+    .mobile-hint { display: none; }
+
+    @media (max-width: 560px) {
+      body { padding: 22px 14px; }
+      .topline { margin-bottom: 26px; font-size: 9px; }
+      .game-heading { align-items: flex-end; }
+      .subtitle { font-size: 11px; }
+      .scoreboard { gap: 7px; }
+      .score-card { min-width: 49px; padding: 8px; border-radius: 9px; }
+      .score-card span { font-size: 8px; }
+      .score-card strong { font-size: 19px; }
+      .court { border-radius: 12px; }
+      .game-footer { align-items: flex-start; flex-direction: column; }
+      .mobile-hint { display: inline; }
+      .desktop-hint { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topline">
+      <span class="brand">● &nbsp; Arcade / 001</span>
+      <span class="live-label"><span class="live-dot"></span> Player vs. computer</span>
+    </div>
+
+    <header class="game-heading">
+      <div>
+        <h1>Rally<span style="color: var(--lime)">.</span></h1>
+        <p class="subtitle">First to 7 points takes the match.</p>
+      </div>
+      <div class="scoreboard" aria-label="Match score">
+        <div class="score-card"><span>You</span><strong id="player-score" aria-live="polite">0</strong></div>
+        <span class="score-divider" aria-hidden="true">—</span>
+        <div class="score-card"><span>AI</span><strong id="ai-score" aria-live="polite">0</strong></div>
+      </div>
+    </header>
+
+    <section class="court" aria-label="Pong game">
+      <canvas id="game" width="960" height="540" aria-label="Pong court. Use W and S or the arrow keys to move your paddle."></canvas>
+      <div class="overlay" id="overlay">
+        <div class="overlay-content">
+          <p class="overlay-kicker" id="overlay-kicker">Ready when you are</p>
+          <h2 id="overlay-title">Serve it up.</h2>
+          <p id="overlay-copy">Move with <strong>W / S</strong> or <strong>↑ / ↓</strong>. First to 7 wins.</p>
+          <button id="start-button" type="button">Start match <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="game-footer">
+      <div class="controls">
+        <span class="key desktop-hint">W</span><span class="key desktop-hint">S</span>
+        <span class="key desktop-hint">↑</span><span class="key desktop-hint">↓</span>
+        <span class="control-copy"><span class="desktop-hint">to move</span><span class="mobile-hint">Touch and drag on the court to move</span></span>
+      </div>
+      <div class="actions">
+        <button class="secondary" id="pause-button" type="button" aria-label="Pause game" hidden>Pause</button>
+        <button class="secondary" id="reset-button" type="button">New game</button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.querySelector("#game");
+      const ctx = canvas.getContext("2d");
+      const overlay = document.querySelector("#overlay");
+      const overlayKicker = document.querySelector("#overlay-kicker");
+      const overlayTitle = document.querySelector("#overlay-title");
+      const overlayCopy = document.querySelector("#overlay-copy");
+      const startButton = document.querySelector("#start-button");
+      const pauseButton = document.querySelector("#pause-button");
+      const playerScoreLabel = document.querySelector("#player-score");
+      const aiScoreLabel = document.querySelector("#ai-score");
+
+      const WIDTH = canvas.width;
+      const HEIGHT = canvas.height;
+      const PADDLE_WIDTH = 12;
+      const PADDLE_HEIGHT = 92;
+      const BALL_RADIUS = 9;
+      const WIN_SCORE = 7;
+      const keys = new Set();
+      const player = { x: 34, y: HEIGHT / 2 - PADDLE_HEIGHT / 2, score: 0 };
+      const ai = { x: WIDTH - 34 - PADDLE_WIDTH, y: HEIGHT / 2 - PADDLE_HEIGHT / 2, score: 0 };
+      const ball = { x: WIDTH / 2, y: HEIGHT / 2, vx: 0, vy: 0, speed: 390 };
+      let state = "ready";
+      let lastFrame = 0;
+      let serveDirection = 1;
+
+      function draw() {
+        ctx.clearRect(0, 0, WIDTH, HEIGHT);
+        ctx.fillStyle = "#0e1422";
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+        ctx.save();
+        ctx.setLineDash([8, 13]);
+        ctx.strokeStyle = "#293149";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(WIDTH / 2, 26);
+        ctx.lineTo(WIDTH / 2, HEIGHT - 26);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(WIDTH / 2, HEIGHT / 2, 62, 0, Math.PI * 2);
+        ctx.strokeStyle = "#202a40";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#c7f36b";
+        ctx.shadowColor = "#c7f36b99";
+        ctx.shadowBlur = 20;
+        ctx.beginPath();
+        ctx.roundRect(player.x, player.y, PADDLE_WIDTH, PADDLE_HEIGHT, 6);
+        ctx.fill();
+
+        ctx.fillStyle = "#ff786f";
+        ctx.shadowColor = "#ff786f99";
+        ctx.beginPath();
+        ctx.roundRect(ai.x, ai.y, PADDLE_WIDTH, PADDLE_HEIGHT, 6);
+        ctx.fill();
+
+        ctx.fillStyle = "#f4f6ff";
+        ctx.shadowColor = "#f4f6ff";
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, BALL_RADIUS, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      function showOverlay(kicker, title, copy, buttonText) {
+        overlayKicker.textContent = kicker;
+        overlayTitle.textContent = title;
+        overlayCopy.textContent = copy;
+        startButton.innerHTML = `${buttonText} <span aria-hidden="true">↗</span>`;
+        overlay.hidden = false;
+      }
+
+      function serve(direction) {
+        ball.x = WIDTH / 2;
+        ball.y = HEIGHT / 2;
+        ball.speed = 390;
+        const angle = (Math.random() * 0.7 - 0.35);
+        ball.vx = Math.cos(angle) * ball.speed * direction;
+        ball.vy = Math.sin(angle) * ball.speed;
+      }
+
+      function startMatch() {
+        overlay.hidden = true;
+        pauseButton.hidden = false;
+        pauseButton.textContent = "Pause";
+        state = "playing";
+        serve(serveDirection);
+      }
+
+      function resetMatch() {
+        player.score = 0;
+        ai.score = 0;
+        playerScoreLabel.textContent = "0";
+        aiScoreLabel.textContent = "0";
+        player.y = ai.y = HEIGHT / 2 - PADDLE_HEIGHT / 2;
+        serveDirection = 1;
+        state = "ready";
+        pauseButton.hidden = true;
+        showOverlay("Ready when you are", "Serve it up.", "Move with W / S or ↑ / ↓. First to 7 wins.", "Start match");
+        draw();
+      }
+
+      function scorePoint(scorer) {
+        scorer.score += 1;
+        playerScoreLabel.textContent = String(player.score);
+        aiScoreLabel.textContent = String(ai.score);
+
+        if (scorer.score >= WIN_SCORE) {
+          state = "over";
+          pauseButton.hidden = true;
+          const playerWon = scorer === player;
+          showOverlay(
+            playerWon ? "Match complete" : "Match complete",
+            playerWon ? "You win!" : "The AI takes it.",
+            `${player.score} — ${ai.score}. ${playerWon ? "Great rally. Ready for a rematch?" : "One more game?"}`,
+            "Play again"
+          );
+          return;
+        }
+
+        serveDirection = scorer === player ? 1 : -1;
+        ball.x = WIDTH / 2;
+        ball.y = HEIGHT / 2;
+        ball.vx = 0;
+        ball.vy = 0;
+        state = "point";
+        pauseButton.hidden = true;
+        showOverlay(scorer === player ? "Point for you" : "Point for the AI", "Next serve.", "Get ready for the next rally.", "Continue");
+      }
+
+      function update(delta) {
+        const playerSpeed = 510;
+        if (keys.has("ArrowUp") || keys.has("w")) player.y -= playerSpeed * delta;
+        if (keys.has("ArrowDown") || keys.has("s")) player.y += playerSpeed * delta;
+        player.y = Math.max(0, Math.min(HEIGHT - PADDLE_HEIGHT, player.y));
+
+        const aiCenter = ai.y + PADDLE_HEIGHT / 2;
+        const targetY = ball.vx > 0 ? ball.y : HEIGHT / 2;
+        const difference = targetY - aiCenter;
+        const aiSpeed = Math.min(400, 220 + Math.abs(ball.vx) * 0.16);
+        if (Math.abs(difference) > 12) {
+          ai.y += Math.sign(difference) * Math.min(Math.abs(difference), aiSpeed * delta);
+        }
+        ai.y = Math.max(0, Math.min(HEIGHT - PADDLE_HEIGHT, ai.y));
+
+        ball.x += ball.vx * delta;
+        ball.y += ball.vy * delta;
+
+        if (ball.y - BALL_RADIUS <= 0 || ball.y + BALL_RADIUS >= HEIGHT) {
+          ball.vy *= -1;
+          ball.y = Math.max(BALL_RADIUS, Math.min(HEIGHT - BALL_RADIUS, ball.y));
+        }
+
+        if (
+          ball.vx < 0 &&
+          ball.x - BALL_RADIUS <= player.x + PADDLE_WIDTH &&
+          ball.x + BALL_RADIUS >= player.x &&
+          ball.y >= player.y &&
+          ball.y <= player.y + PADDLE_HEIGHT
+        ) {
+          bounce(player, 1);
+        } else if (
+          ball.vx > 0 &&
+          ball.x + BALL_RADIUS >= ai.x &&
+          ball.x - BALL_RADIUS <= ai.x + PADDLE_WIDTH &&
+          ball.y >= ai.y &&
+          ball.y <= ai.y + PADDLE_HEIGHT
+        ) {
+          bounce(ai, -1);
+        }
+
+        if (ball.x < -BALL_RADIUS) scorePoint(ai);
+        else if (ball.x > WIDTH + BALL_RADIUS) scorePoint(player);
+      }
+
+      function bounce(paddle, direction) {
+        const offset = (ball.y - (paddle.y + PADDLE_HEIGHT / 2)) / (PADDLE_HEIGHT / 2);
+        const angle = offset * 1.05;
+        ball.speed = Math.min(ball.speed + 24, 760);
+        ball.vx = Math.cos(angle) * ball.speed * direction;
+        ball.vy = Math.sin(angle) * ball.speed;
+        ball.x = direction > 0 ? paddle.x + PADDLE_WIDTH + BALL_RADIUS : paddle.x - BALL_RADIUS;
+      }
+
+      function frame(timestamp) {
+        const delta = Math.min((timestamp - lastFrame) / 1000 || 0, 0.03);
+        lastFrame = timestamp;
+        if (state === "playing") update(delta);
+        draw();
+        requestAnimationFrame(frame);
+      }
+
+      function movePaddle(event) {
+        const bounds = canvas.getBoundingClientRect();
+        const scale = HEIGHT / bounds.height;
+        player.y = (event.clientY - bounds.top) * scale - PADDLE_HEIGHT / 2;
+        player.y = Math.max(0, Math.min(HEIGHT - PADDLE_HEIGHT, player.y));
+      }
+
+      startButton.addEventListener("click", startMatch);
+      pauseButton.addEventListener("click", () => {
+        if (state === "playing") {
+          state = "paused";
+          showOverlay("Take a breather", "Game paused.", "Your match is waiting right here.", "Resume game");
+          pauseButton.textContent = "Resume";
+        } else if (state === "paused") {
+          startMatch();
+        }
+      });
+      document.querySelector("#reset-button").addEventListener("click", resetMatch);
+      canvas.addEventListener("pointerdown", (event) => {
+        canvas.setPointerCapture(event.pointerId);
+        movePaddle(event);
+      });
+      canvas.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch" || event.buttons > 0) movePaddle(event);
+      });
+      document.addEventListener("keydown", (event) => {
+        const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+        if (["ArrowUp", "ArrowDown", " "].includes(key)) event.preventDefault();
+        if (key === " " && !event.repeat) {
+          if (state === "playing") pauseButton.click();
+          else if (state === "paused" || state === "ready" || state === "point") startButton.click();
+        }
+        keys.add(key);
+      });
+      document.addEventListener("keyup", (event) => {
+        keys.delete(event.key.length === 1 ? event.key.toLowerCase() : event.key);
+      });
+      window.addEventListener("blur", () => keys.clear());
+
+      draw();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
